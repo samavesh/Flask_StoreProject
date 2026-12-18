@@ -102,7 +102,6 @@ class Item(MethodView):              # The Item class inherits from MethodView, 
             abort(500, message="An error occurred while updating or creating the item in the database.")
         return item          # The updated or newly created item is returned as the response to the PUT request. It will be serialized using the ItemSchema defined in schemas.py, ensuring that the output adheres to the specified schema and provides a consistent format for the API response.
 
-        
 
 @blp.route("/item")              # This decorator defines a route for the ItemList class, which handles requests related to the collection of items. It does not require an item_id parameter in the URL.
 class ItemList(MethodView):           # The ItemList class also inherits from MethodView and defines methods for handling GET and POST requests related to the collection of items. The get method returns a list of all items, while the post method allows for the creation of a new item. It checks for the presence of "price", "name", and "store_id" in the request payload, raises a 400 error if any are missing, and checks for duplicates before creating a new item with a unique ID.

@@ -90,7 +90,7 @@ class UserLogout(MethodView):
     def post(self):
         # jti = get_jwt().get("jti")
         jti = get_jwt()["jti"]
-        BLOCKLIST.add(jti)
+        BLOCKLIST.add(jti)        # The jti (JWT ID) is a unique identifier for the JWT token. It is retrieved from the JWT claims using get_jwt() and then added to the BLOCKLIST set. By adding the jti to the blocklist, the application can prevent the token from being used for authentication in the future, effectively logging out the user and invalidating their session.
         return {"message": "Successfully logged out."}
     
 

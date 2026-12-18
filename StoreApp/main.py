@@ -37,13 +37,21 @@ def create_app(db_url = None):          # The create_app function is defined to 
     app.config["SQLALCHEMY_DATABASE_URI"] = db_url or os.getenv("DATABASE_URL")           # The SQLALCHEMY_DATABASE_URI configuration option is set to the value of the DATABASE_URL environment variable, or db_url if it is provided. This specifies the database connection URI that SQLAlchemy will use to connect to the database. It allows for flexibility in choosing different database backends based on the deployment environment.     
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False          # The SQLALCHEMY_TRACK_MODIFICATIONS configuration option is set to False, which disables the tracking of modifications to objects and the emission of signals. This improves performance and reduces memory usage, as it prevents unnecessary overhead associated with tracking changes to the database models.
 
+    # **************
+
     db.init_app(app)          # The db.init_app method is called to initialize the SQLAlchemy database instance with the Flask app. This allows the application to interact with the specified database using SQLAlchemy's ORM capabilities.
+
+    # **************
 
     migrate = Migrate(app, db)          # The Migrate object is created by passing the Flask app instance and the SQLAlchemy database instance to it. This object is responsible for managing database migrations, allowing you to create and apply changes to the database schema over time. It provides a convenient way to handle database versioning and schema evolution in a controlled manner.
 
-    api = Api(app)          # The Api object is created by passing the Flask app instance to it. This object is responsible for managing the API endpoints, handling requests, and generating OpenAPI documentation. It serves as a bridge between the Flask application and the resources defined in the blueprints.
+    # Below code commented because Flask_Migrate will be used to create database tables
+        # with app.app_context():          # The with statement is used to create an application context for the Flask app. This ensures that the necessary context is available for performing operations that require access to the application, such as database operations and request handling.
+        #     db.create_all()          # The db.create_all method is called to create the database tables based on the defined models. This ensures that the necessary tables are created in the database before handling any requests, allowing for proper storage and retrieval of data.
 
-    app.config["JWT_SECRET_KEY"] = "295893115409531720718832377074777450501"           # The JWT_SECRET_KEY configuration option is set to a secret key value, which is used for signing and verifying JSON Web Tokens (JWTs). This key should be kept secure and not exposed publicly, as it is essential for ensuring the integrity and authenticity of the tokens used for authentication and authorization in the application.
+    # **************
+    
+    app.config["JWT_SECRET_KEY"] = "74012ab6479ed8485865e47e82b3bdb21f085cc3452ddfa3ea1b26e76ab3d568"           # The JWT_SECRET_KEY configuration option is set to a secret key value, which is used for signing and verifying JSON Web Tokens (JWTs). This key should be kept secure and not exposed publicly, as it is essential for ensuring the integrity and authenticity of the tokens used for authentication and authorization in the application. To generate a new secret key, following command can be used: import secrets; secrets.SystemRandom().getrandbits(128) or secrets.token_hex(32) or secrets.SystemRandom().getrandbits(256).to_bytes(32, 'big').hex()
     jwt = JWTManager(app)            # The JWTManager object is created by passing the Flask app instance to it. This object is responsible for managing JSON Web Tokens (JWTs) in the application, including token creation, verification, and handling of token-related events. It provides a convenient way to implement authentication and authorization mechanisms using JWTs in the Flask application.
 
     # **************
@@ -51,7 +59,7 @@ def create_app(db_url = None):          # The create_app function is defined to 
     # "url": "http://127.0.0.1:5000"
 
     # **************
-
+    
     @jwt.token_in_blocklist_loader
     def check_if_token_in_blocklist(jwt_header, jwt_payload):               # The check_if_token_in_blocklist function is defined as a callback function that will be called by the JWTManager to check if a given JWT token is in the blocklist. It takes two parameters: jwt_header and jwt_payload, which represent the header and payload of the JWT token, respectively. This function will be used to determine if a token has been invalidated or revoked, preventing it from being used for authentication in the future.
         return jwt_payload["jti"] in BLOCKLIST
@@ -107,9 +115,7 @@ def create_app(db_url = None):          # The create_app function is defined to 
 
     # **************
 
-    # Below code commented because Flask_Migrate will be used to create database tables
-    # with app.app_context():          # The with statement is used to create an application context for the Flask app. This ensures that the necessary context is available for performing operations that require access to the application, such as database operations and request handling.
-    #     db.create_all()          # The db.create_all method is called to create the database tables based on the defined models. This ensures that the necessary tables are created in the database before handling any requests, allowing for proper storage and retrieval of data.
+    api = Api(app)          # The Api object is created by passing the Flask app instance to it. This object is responsible for managing the API endpoints, handling requests, and generating OpenAPI documentation. It serves as a bridge between the Flask application and the resources defined in the blueprints.
 
     api.register_blueprint(ItemBlueprint)              # The register_blueprint method is called on the Api object to register the ItemBlueprint. This allows the routes and views defined in the ItemBlueprint to be included in the API, making them accessible through the specified endpoints.
     api.register_blueprint(StoreBlueprint)              # The register_blueprint method is called on the Api object to register the StoreBlueprint. This allows the routes and views defined in the StoreBlueprint to be included in the API, making them accessible through the specified endpoints.

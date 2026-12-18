@@ -14,7 +14,7 @@ class TagsInStore(MethodView):
 
     @blp.response(200, TagSchema(many=True))
     def get(self, store_id):
-        store = StoreModel.query.get_or_404(store_id)
+        store = StoreModel.query.get_or_404(store_id)          # Instead of querying the TagModel directly, we first retrieve the StoreModel instance using the provided store_id. If the store with the given ID does not exist, a 404 error is raised. Once we have the store instance, we can access its associated tags through the relationship defined in the StoreModel. The tags are then returned as a list of TagSchema objects, which will be serialized and sent back in the response. It is because of ORM relationship between StoreModel and TagModel. The tags are accessed through the store instance, which allows us to retrieve all the tags associated with that particular store.
         return store.tags.all()
 
 
@@ -34,7 +34,6 @@ class TagsInStore(MethodView):
         except SQLAlchemyError as e:
             abort(500, message=str(e))
         return tag
-
 
 
 @blp.route("/item/<int:item_id>/tag/<int:tag_id>")
@@ -103,5 +102,3 @@ class Tag(MethodView):
                 abort(500, message=str(e))
 
         abort(400, message="Could not delete tag. Make sure tag is not associated with any items, then try again.")
-
-            
